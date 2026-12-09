@@ -13,11 +13,13 @@ import { actionButtonStyle, ACTION_BUTTON_H } from './actionButton';
 import { SaturationCanvas } from './canvas/SaturationCanvas';
 import { HueSlider } from './canvas/HueSlider';
 import { ShadeSlider } from './canvas/ShadeSlider';
+import { withTip } from './tip';
 
 /** Panel width (px). */
 const FULL_W = 280;
 /** Thickness (px) of the shade and hue sliders. */
 const SLIDER_TRACK = 18;
+const EYEDROPPER_LABEL = 'Pick color from screen';
 
 export function FullPicker(props: FullPickerProps) {
   const [hsv, setHsv] = createSignal<HsvColor>(hexToHsv(props.initial));
@@ -79,6 +81,13 @@ export function FullPicker(props: FullPickerProps) {
     position: 'absolute', bottom: '2px', left: '0', right: '0', "text-align": 'center',
     "font-size": '8px', color: 'rgba(255,255,255,0.6)', "pointer-events": 'none', "line-height": '1',
   };
+  /** One half of the current/previous comparison; `short` is its visible label. */
+  const comparePane = (color: () => string, label: string, short: string) =>
+    withTip(props.tooltip, { text: () => label, name: () => '' }, (title) => (
+      <div style={{ flex: '1', background: color(), position: 'relative' }} title={title()}>
+        <span style={swatchLabel}>{short}</span>
+      </div>
+    ));
 
   return (
     <div style={{
@@ -108,28 +117,25 @@ export function FullPicker(props: FullPickerProps) {
       {/* Row 4: Footer — eyedropper, preview, cancel/add */}
       <div style={{ display: 'flex', gap: `${GAP}px`, "align-items": 'center' }}>
         <div style={{ flex: '1', display: 'flex', "align-items": 'center', gap: `${GAP}px` }}>
-          {supportsEyeDropper && (
+          {supportsEyeDropper && withTip(props.tooltip, { text: () => EYEDROPPER_LABEL, name: () => EYEDROPPER_LABEL }, (title) => (
             <button
               type="button"
               onClick={handleEyeDropper}
-              title="Pick color from screen"
+              title={title()}
+              aria-label={EYEDROPPER_LABEL}
               style={{
                 background: P.bgInput, border: `1px solid ${P.border}`, "border-radius": `${P.radiusSm}px`,
                 color: P.textMuted, "font-size": '14px', width: `${ACTION_BUTTON_H}px`, height: `${ACTION_BUTTON_H}px`,
                 "flex-shrink": '0', cursor: 'pointer', display: 'flex', "align-items": 'center', "justify-content": 'center',
               }}
             >💧</button>
-          )}
+          ))}
           <div style={{
             display: 'flex', height: `${ACTION_BUTTON_H}px`, flex: '1',
             "border-radius": `${P.radiusSm}px`, overflow: 'hidden', border: `1px solid ${P.border}`,
           }}>
-            <div style={{ flex: '1', background: preview(), position: 'relative' }} title="Current">
-              <span style={swatchLabel}>Cur</span>
-            </div>
-            <div style={{ flex: '1', background: props.initial, position: 'relative' }} title="Previous">
-              <span style={swatchLabel}>Prev</span>
-            </div>
+            {comparePane(preview, 'Current', 'Cur')}
+            {comparePane(() => props.initial, 'Previous', 'Prev')}
           </div>
         </div>
         <div style={{ flex: '1', display: 'flex', "align-items": 'center', gap: `${GAP}px` }}>

@@ -49,4 +49,6 @@ export type {
   FullPickerProps,
   CompactColorPickerProps,
   ColorSwatchProps,
+  ColorTooltip,
+  ColorTooltipProps,
 } from './types';
