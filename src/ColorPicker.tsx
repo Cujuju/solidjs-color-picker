@@ -9,6 +9,7 @@ import { TV_PALETTE_ROW1, TV_PALETTE_MAIN } from './palette';
 import { createDraftField } from './draftField';
 import { actionButtonStyle } from './actionButton';
 import { FullPicker } from './FullPicker';
+import { withTip } from './tip';
 
 /** What the picker has selected: base colour (lowercase 6-digit hex) and opacity 0-100. */
 interface Selection {
@@ -29,6 +30,7 @@ const OPAQUE = 100;
 const PALETTE_COLUMNS = 10;
 /** Gap (px) between swatches. */
 const SWATCH_GAP = 3;
+const ADD_COLOR_LABEL = 'Add custom color';
 
 function toSelection(value: string): Selection {
   const c = parseColor(value);
@@ -123,21 +125,22 @@ export function CompactColorPicker(props: CompactColorPickerProps) {
   const PANEL_W = PALETTE_COLUMNS * SWATCH + (PALETTE_COLUMNS - 1) * SWATCH_GAP + P.pad * 2;
   const divider = () => <div style={{ "border-top": `1px solid ${P.border}`, "margin-bottom": `${P.gap}px` }} />;
 
-  const Swatch = (p: { color: string; label: string; onContextMenu?: (e: MouseEvent) => void }) => (
-    <button
-      type="button"
-      onClick={() => selectHex(p.color)}
-      onContextMenu={p.onContextMenu}
-      title={p.color}
-      aria-label={p.label}
-      aria-pressed={isSelected(p.color)}
-      style={{
-        width: `${SWATCH}px`, height: `${SWATCH}px`, "border-radius": `${PALETTE_SWATCH_RADIUS}px`, background: p.color,
-        cursor: 'pointer', "flex-shrink": '0', "box-sizing": 'border-box', padding: '0',
-        border: isSelected(p.color) ? '2px solid #fff' : '1px solid rgba(255,255,255,0.15)',
-      }}
-    />
-  );
+  const Swatch = (p: { color: string; label: string; onContextMenu?: (e: MouseEvent) => void }) =>
+    withTip(props.tooltip, { text: () => p.color, name: () => p.label }, (title) => (
+      <button
+        type="button"
+        onClick={() => selectHex(p.color)}
+        onContextMenu={p.onContextMenu}
+        title={title()}
+        aria-label={p.label}
+        aria-pressed={isSelected(p.color)}
+        style={{
+          width: `${SWATCH}px`, height: `${SWATCH}px`, "border-radius": `${PALETTE_SWATCH_RADIUS}px`, background: p.color,
+          cursor: 'pointer', "flex-shrink": '0', "box-sizing": 'border-box', padding: '0',
+          border: isSelected(p.color) ? '2px solid #fff' : '1px solid rgba(255,255,255,0.15)',
+        }}
+      />
+    ));
 
   return (
     <div
@@ -158,6 +161,7 @@ export function CompactColorPicker(props: CompactColorPickerProps) {
           onCancel={cancelFull}
           onPreview={selectHex}
           tokens={props.tokens}
+          tooltip={props.tooltip}
         />
       }>
         <div style={{
@@ -182,19 +186,21 @@ export function CompactColorPicker(props: CompactColorPickerProps) {
                 <Swatch color={c} label={`Saved colour ${c}`}
                   onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); setCtxMenu({ x: e.clientX, y: e.clientY, color: c }); }} />
               )}</For>
-              <button
-                type="button"
-                onClick={openFull}
-                title="Add custom color"
-                aria-label="Add custom color"
-                style={{
-                  padding: '0',
-                  width: `${SWATCH}px`, height: `${SWATCH}px`, "border-radius": `${PALETTE_SWATCH_RADIUS}px`,
-                  background: P.bgInput, border: `1px solid ${P.borderHover}`,
-                  cursor: 'pointer', display: 'flex', "align-items": 'center', "justify-content": 'center',
-                  color: P.textDim, "font-size": '16px', "line-height": '1', "flex-shrink": '0',
-                }}
-              >+</button>
+              {withTip(props.tooltip, { text: () => ADD_COLOR_LABEL, name: () => ADD_COLOR_LABEL }, (title) => (
+                <button
+                  type="button"
+                  onClick={openFull}
+                  title={title()}
+                  aria-label={ADD_COLOR_LABEL}
+                  style={{
+                    padding: '0',
+                    width: `${SWATCH}px`, height: `${SWATCH}px`, "border-radius": `${PALETTE_SWATCH_RADIUS}px`,
+                    background: P.bgInput, border: `1px solid ${P.borderHover}`,
+                    cursor: 'pointer', display: 'flex', "align-items": 'center', "justify-content": 'center',
+                    color: P.textDim, "font-size": '16px', "line-height": '1', "flex-shrink": '0',
+                  }}
+                >+</button>
+              ))}
             </div>
 
             {/* Saved-colour context menu; its backdrop is inside the dialog */}

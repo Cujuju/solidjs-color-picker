@@ -2,7 +2,7 @@
  * Shared type definitions for cujuju-solidjs-color-picker.
  */
 
-import type { JSX } from 'solid-js';
+import type { Component, JSX } from 'solid-js';
 
 // ── HSV color model ──────────────────────────────────────────────────────────
 
@@ -46,6 +46,21 @@ export interface PickerTokens {
   /** Label colour on accent-filled buttons (Ok, Add). */
   textOnAccent: string;
 }
+
+// ── Tooltips ─────────────────────────────────────────────────────────────────
+
+/** Props a consumer `tooltip` component receives for each tip the picker shows. */
+export interface ColorTooltipProps {
+  /** Tip text; empty when the target has none. */
+  text: string;
+  /** The target's accessible name already contains `text`; don't announce it again. */
+  inName: boolean;
+  /** The element the tip belongs to; render it once. */
+  children: JSX.Element;
+}
+
+/** Renders the picker's tips in place of native `title` attributes. */
+export type ColorTooltip = Component<ColorTooltipProps>;
 
 // ── Context menu state ───────────────────────────────────────────────────────
 
@@ -94,6 +109,8 @@ export interface FullPickerProps {
   onCancel: () => void;
   onPreview?: (hex: string) => void;
   tokens?: Partial<PickerTokens>;
+  /** Renders tips; without it they are native `title` attributes. */
+  tooltip?: ColorTooltip;
 }
 
 /** Props for the CompactColorPicker (main TV-palette picker panel) */
@@ -122,6 +139,8 @@ export interface CompactColorPickerProps {
   colors?: boolean;
   /** Called after Cancel (button or Escape) restores the opening colour; restore the consumer's own fields here. */
   onCancel?: () => void;
+  /** Renders tips (palette cells, "+", full-picker controls); without it they are native `title` attributes. */
+  tooltip?: ColorTooltip;
   /** Extra sections, rendered after the opacity row, each above a divider. */
   children?: JSX.Element;
 }
@@ -162,6 +181,10 @@ export interface ColorSwatchProps {
   trigger?: JSX.Element;
   /** Class for the opener button; with `trigger`, it owns the button's look. */
   triggerClass?: string;
+  /** Opener tip (default: `label` with `trigger`, else the value). Null for none, e.g. when the consumer tooltips the swatch itself. */
+  tip?: string | null;
+  /** Renders the opener's and the picker's tips; without it they are native `title` attributes. */
+  tooltip?: ColorTooltip;
   /** Extra picker sections, rendered after the opacity row. */
   children?: JSX.Element;
 }

@@ -122,11 +122,13 @@ import { ColorSwatch } from '@cujuju/solidjs-color-picker';
 | `tokens` | `Partial<PickerTokens>` | `DEFAULT_TOKENS` | Override design tokens for theming. |
 | `alpha` | `boolean` | `true` | Show the opacity control. |
 | `colors` | `boolean` | `true` | Show the palette, saved colors and opacity. `false` leaves only `children` and Cancel/Ok, for pickers that edit no color. |
-| `trigger` | `JSX.Element` | - | Replaces the color fill: rendered inside an unstyled opener button sized by its content. `label` becomes its tooltip. |
+| `trigger` | `JSX.Element` | - | Replaces the color fill: rendered inside an unstyled opener button sized by its content. `label` becomes its tip. |
 | `triggerClass` | `string` | - | Class for the opener button; with `trigger`, it owns the button's whole look. |
 | `children` | `JSX.Element` | - | Extra picker sections, rendered after the opacity row, above Cancel/Ok. |
 | `onOpenChange` | `(open: boolean) => void` | - | Called on each open and close; on open, snapshot what `onCancel` restores. |
 | `onCancel` | `() => void` | - | Called after Cancel (button or Escape) restores the opening color. |
+| `tip` | `string \| null` | `label` with `trigger`, else `value` | The opener's tip. `null` for none, e.g. when you wrap the swatch in your own tooltip. |
+| `tooltip` | `ColorTooltip` | - | Renders the opener's and the picker's tips. Without it they are native `title` attributes. See [Tooltips](#tooltips). |
 
 #### `CompactColorPicker`
 
@@ -151,6 +153,7 @@ import { CompactColorPicker } from '@cujuju/solidjs-color-picker';
 | `colors` | `boolean` | `true` | Show the palette, saved colors and opacity. |
 | `children` | `JSX.Element` | - | Extra sections, rendered after the opacity row, above Cancel/Ok. |
 | `onCancel` | `() => void` | - | Called after Cancel restores the opening color, before `onClose`. |
+| `tooltip` | `ColorTooltip` | - | Renders the palette, "+" and full-picker tips. Without it they are native `title` attributes. |
 
 Example: a line picker that also edits width, restoring it on Cancel:
 
@@ -162,6 +165,23 @@ let widthAtOpen = width();
   <WidthPicker value={width()} onChange={setWidth} />
 </ColorSwatch>
 ```
+
+#### Tooltips
+
+Every tip the picker shows (opener, palette cells, "+", eyedropper, current/previous) goes through one hook. Without `tooltip` each is a native `title`. With it, no `title` is set and each target is wrapped in your component, so your app's tooltip is the only one:
+
+```tsx
+import type { ColorTooltipProps } from '@cujuju/solidjs-color-picker';
+
+// `inName`: the target's accessible name already says `text`, so don't describe it again.
+const PickerTip = (p: ColorTooltipProps) => (
+  <MyTooltip text={p.text} disabled={!p.text} describe={!p.inName}>{p.children}</MyTooltip>
+);
+
+<ColorSwatch value={color()} onChange={setColor} tooltip={PickerTip} />
+```
+
+`text` is empty when a target has no tip. Render `children` once.
 
 #### Canvas Sub-Components
 

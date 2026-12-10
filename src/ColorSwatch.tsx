@@ -9,6 +9,7 @@ import type { ColorSwatchProps } from './types';
 import { SWATCH_SIZE, mergeTokens } from './tokens';
 import { clampPopoverPosition, type PopoverPosition } from './position';
 import { CompactColorPicker } from './ColorPicker';
+import { withTip } from './tip';
 
 /** Corner radius per px of swatch size: 4px at 28px. */
 const SWATCH_RADIUS_RATIO = 4 / 28;
@@ -29,6 +30,8 @@ export function ColorSwatch(props: ColorSwatchProps) {
   // Resolved once: reading `props.trigger` again would build its nodes again.
   const trigger = children(() => props.trigger);
   const tokens = () => mergeTokens(props.tokens);
+  const openerName = () => props.label ?? `Colour ${props.value}`;
+  const openerTip = () => props.tip === null ? '' : props.tip ?? (trigger() ? props.label ?? '' : props.value);
 
   /** Place the popover against the swatch at its rendered size, inside the viewport. */
   const clampPosition = () => {
@@ -91,24 +94,26 @@ export function ColorSwatch(props: ColorSwatchProps) {
 
   return (
     <div ref={swatchEl} style={{ display: props.fill ? 'flex' : 'inline-flex', "align-items": 'center', width: props.fill ? '100%' : undefined }}>
-      <button
-        type="button"
-        ref={openerEl}
-        onClick={handleOpen}
-        class={props.triggerClass}
-        title={trigger() ? props.label : props.value}
-        aria-label={props.label ?? `Colour ${props.value}`}
-        aria-haspopup="dialog"
-        aria-expanded={open()}
-        // A `trigger` button takes its look from `triggerClass`; inline styles would override the class.
-        style={trigger() ? undefined : {
-          width: props.fill ? '100%' : `${size()}px`, height: `${size()}px`, padding: '0', display: 'block',
-          "border-radius": `${Math.round(size() * SWATCH_RADIUS_RATIO)}px`,
-          background: props.value,
-          border: props.noBorder ? 'none' : `1px solid ${tokens().border}`,
-          cursor: 'pointer', "flex-shrink": '0',
-        }}
-      >{trigger()}</button>
+      {withTip(props.tooltip, { text: openerTip, name: openerName }, (title) => (
+        <button
+          type="button"
+          ref={openerEl}
+          onClick={handleOpen}
+          class={props.triggerClass}
+          title={title()}
+          aria-label={openerName()}
+          aria-haspopup="dialog"
+          aria-expanded={open()}
+          // A `trigger` button takes its look from `triggerClass`; inline styles would override the class.
+          style={trigger() ? undefined : {
+            width: props.fill ? '100%' : `${size()}px`, height: `${size()}px`, padding: '0', display: 'block',
+            "border-radius": `${Math.round(size() * SWATCH_RADIUS_RATIO)}px`,
+            background: props.value,
+            border: props.noBorder ? 'none' : `1px solid ${tokens().border}`,
+            cursor: 'pointer', "flex-shrink": '0',
+          }}
+        >{trigger()}</button>
+      ))}
       <Show when={open()}>
         <Portal>
           {/* data-color-picker-popup: consumer outside-click checks exclude `closest('[data-color-picker-popup]')`. */}
@@ -147,6 +152,7 @@ export function ColorSwatch(props: ColorSwatchProps) {
               alpha={props.alpha}
               colors={props.colors}
               onCancel={props.onCancel}
+              tooltip={props.tooltip}
             >{props.children}</CompactColorPicker>
           </div>
         </Portal>
