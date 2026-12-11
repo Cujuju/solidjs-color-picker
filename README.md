@@ -129,7 +129,7 @@ import { ColorSwatch } from '@cujuju/solidjs-color-picker';
 | `onCancel` | `() => void` | - | Called after Cancel (button or Escape) restores the opening color. |
 | `tip` | `string \| null` | `label` with `trigger`, else `value` | The opener's tip. `null` for none, e.g. when you wrap the swatch in your own tooltip. |
 | `tooltip` | `ColorTooltip` | - | Renders the opener's and the picker's tips. Without it they are native `title` attributes. See [Tooltips](#tooltips). |
-| `layer` | `(layer: ColorSwatchLayer) => void` | - | Called once with the picker as a layer (`open`, `panel`, `close`), so your app can stack it with its own popovers. See [Stacking](#stacking). |
+| `layer` | `(layer: ColorSwatchLayer) => void` | - | Called once with the picker as a layer (`open`, `panel`, `close`, `escape`), so your app can stack it with its own popovers. See [Stacking](#stacking). |
 
 #### `CompactColorPicker`
 
@@ -154,6 +154,7 @@ import { CompactColorPicker } from '@cujuju/solidjs-color-picker';
 | `colors` | `boolean` | `true` | Show the palette, saved colors and opacity. |
 | `children` | `JSX.Element` | - | Extra sections, rendered after the opacity row, above Cancel/Ok. |
 | `onCancel` | `() => void` | - | Called after Cancel restores the opening color, before `onClose`. |
+| `escapeRef` | `(escape: () => void) => void` | - | Receives the picker's Escape action (leave the custom view, else Cancel), for a host that routes Escape raised outside the picker. |
 | `tooltip` | `ColorTooltip` | - | Renders the palette, "+" and full-picker tips. Without it they are native `title` attributes. |
 
 Example: a line picker that also edits width, restoring it on Cancel:
@@ -192,10 +193,10 @@ The picker portals to `body`, so a popover it opens from sees it as outside: Esc
 import { createEscapeOwner } from '@cujuju/solidjs-hooks';
 
 <ColorSwatch value={color()} onChange={setColor}
-  layer={(l) => createEscapeOwner({ open: l.open, owns: () => [l.panel()], onDismiss: l.close })} />
+  layer={(l) => createEscapeOwner({ open: l.open, owns: () => [l.panel()], onDismiss: l.escape })} />
 ```
 
-Escape raised inside the picker still reaches its own handler (Cancel) first.
+Escape raised inside the picker still reaches its own handler first. `escape` runs that same action for an Escape raised elsewhere: it leaves the custom view, else cancels. `close` keeps the colour, as an outside press does.
 
 #### Canvas Sub-Components
 

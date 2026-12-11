@@ -51,7 +51,9 @@ export function ColorSwatch(props: ColorSwatchProps) {
     if (focusWasInside) openerEl?.focus();
   };
 
-  props.layer?.({ open, panel: () => portalEl, close });
+  /** The open picker's Escape action; replaced on each open. */
+  let escapePicker: (() => void) | undefined;
+  props.layer?.({ open, panel: () => portalEl, close, escape: () => escapePicker?.() });
 
   /** Toggle the picker; opening clears the old position so it is re-measured. */
   const handleOpen = () => {
@@ -154,6 +156,7 @@ export function ColorSwatch(props: ColorSwatchProps) {
               alpha={props.alpha}
               colors={props.colors}
               onCancel={props.onCancel}
+              escapeRef={(fn) => { escapePicker = fn; }}
               tooltip={props.tooltip}
             >{props.children}</CompactColorPicker>
           </div>
