@@ -129,6 +129,7 @@ import { ColorSwatch } from '@cujuju/solidjs-color-picker';
 | `onCancel` | `() => void` | - | Called after Cancel (button or Escape) restores the opening color. |
 | `tip` | `string \| null` | `label` with `trigger`, else `value` | The opener's tip. `null` for none, e.g. when you wrap the swatch in your own tooltip. |
 | `tooltip` | `ColorTooltip` | - | Renders the opener's and the picker's tips. Without it they are native `title` attributes. See [Tooltips](#tooltips). |
+| `layer` | `(layer: ColorSwatchLayer) => void` | - | Called once with the picker as a layer (`open`, `panel`, `close`), so your app can stack it with its own popovers. See [Stacking](#stacking). |
 
 #### `CompactColorPicker`
 
@@ -182,6 +183,19 @@ const PickerTip = (p: ColorTooltipProps) => (
 ```
 
 `text` is empty when a target has no tip. Render `children` once.
+
+#### Stacking
+
+The picker portals to `body`, so a popover it opens from sees it as outside: Escape or a press in the picker can close that popover too. `layer` hands the open picker to your app's stack, with no dependency on it:
+
+```tsx
+import { createEscapeOwner } from '@cujuju/solidjs-hooks';
+
+<ColorSwatch value={color()} onChange={setColor}
+  layer={(l) => createEscapeOwner({ open: l.open, owns: () => [l.panel()], onDismiss: l.close })} />
+```
+
+Escape raised inside the picker still reaches its own handler (Cancel) first.
 
 #### Canvas Sub-Components
 

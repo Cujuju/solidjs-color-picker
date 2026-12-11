@@ -51,6 +51,8 @@ export function ColorSwatch(props: ColorSwatchProps) {
     if (focusWasInside) openerEl?.focus();
   };
 
+  props.layer?.({ open, panel: () => portalEl, close });
+
   /** Toggle the picker; opening clears the old position so it is re-measured. */
   const handleOpen = () => {
     const willOpen = !open();

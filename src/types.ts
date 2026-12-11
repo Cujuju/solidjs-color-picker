@@ -185,6 +185,21 @@ export interface ColorSwatchProps {
   tip?: string | null;
   /** Renders the opener's and the picker's tips; without it they are native `title` attributes. */
   tooltip?: ColorTooltip;
+  /**
+   * Called once at setup with the open picker as a layer, so a host can stack it with its own
+   * surfaces (Escape order, outside-press dismissal) without this package depending on theirs.
+   */
+  layer?: (layer: ColorSwatchLayer) => void;
   /** Extra picker sections, rendered after the opacity row. */
   children?: JSX.Element;
+}
+
+/** The swatch's picker as a floating layer a host can stack. */
+export interface ColorSwatchLayer {
+  /** True while the picker is open. */
+  open: () => boolean;
+  /** The portalled picker; undefined while closed. */
+  panel: () => HTMLElement | undefined;
+  /** Closes it as an outside press would: the colour stays, focus returns to the swatch if it was inside. */
+  close: () => void;
 }
