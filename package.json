@@ -1,6 +1,6 @@
 {
   "name": "@cujuju/solidjs-color-picker",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "TradingView-style color picker for SolidJS — canvas-based HSV controls, palette grid, alpha support, EyeDropper API, zero dependencies.",
   "type": "module",
   "module": "./dist/index.js",
