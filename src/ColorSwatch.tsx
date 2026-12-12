@@ -80,6 +80,7 @@ export function ColorSwatch(props: ColorSwatchProps) {
       window.removeEventListener('scroll', clampPosition, { capture: true });
       window.removeEventListener('resize', clampPosition);
       portalEl = undefined;
+      escapePicker = undefined;
     });
 
     queueMicrotask(() => {
