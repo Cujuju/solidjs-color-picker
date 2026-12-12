@@ -139,6 +139,8 @@ export interface CompactColorPickerProps {
   colors?: boolean;
   /** Called after Cancel (button or Escape) restores the opening colour; restore the consumer's own fields here. */
   onCancel?: () => void;
+  /** Receives the picker's Escape action, for a host that routes Escape raised outside the picker. */
+  escapeRef?: (escape: () => void) => void;
   /** Renders tips (palette cells, "+", full-picker controls); without it they are native `title` attributes. */
   tooltip?: ColorTooltip;
   /** Extra sections, rendered after the opacity row, each above a divider. */
@@ -185,6 +187,23 @@ export interface ColorSwatchProps {
   tip?: string | null;
   /** Renders the opener's and the picker's tips; without it they are native `title` attributes. */
   tooltip?: ColorTooltip;
+  /**
+   * Called once at setup with the open picker as a layer, so a host can stack it with its own
+   * surfaces (Escape order, outside-press dismissal) without this package depending on theirs.
+   */
+  layer?: (layer: ColorSwatchLayer) => void;
   /** Extra picker sections, rendered after the opacity row. */
   children?: JSX.Element;
+}
+
+/** The swatch's picker as a floating layer a host can stack. */
+export interface ColorSwatchLayer {
+  /** True while the picker is open. */
+  open: () => boolean;
+  /** The portalled picker; undefined while closed. */
+  panel: () => HTMLElement | undefined;
+  /** Closes it as an outside press would: the colour stays, focus returns to the swatch if it was inside. */
+  close: () => void;
+  /** Escape from outside the picker: does what Escape inside it does (leave the custom view, else Cancel). */
+  escape: () => void;
 }

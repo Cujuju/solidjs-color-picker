@@ -76,6 +76,8 @@ export function CompactColorPicker(props: CompactColorPickerProps) {
   const cancelFull = () => { restore(beforeFull); setShowFull(false); };
   /** Restore the opening state, then the consumer's; close. */
   const cancel = () => { restore(opened); props.onCancel?.(); props.onClose(); };
+  const escape = () => { if (showFull()) cancelFull(); else cancel(); };
+  props.escapeRef?.(escape);
 
   const selectHex = (color: string) => select({ ...selection(), hex: extractBaseHex(color) });
   const isSelected = (color: string) => extractBaseHex(color) === selection().hex;
@@ -151,7 +153,7 @@ export function CompactColorPicker(props: CompactColorPickerProps) {
       onKeyDown={(e) => {
         if (e.key !== 'Escape') return;
         e.stopPropagation();
-        if (showFull()) cancelFull(); else cancel();
+        escape();
       }}
     >
       <Show when={!showFull()} fallback={
